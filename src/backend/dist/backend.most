@@ -1,0 +1,190 @@
+// Version: 1.0.0
+type AnswerDistribution__23687422 =
+  {count : Nat; isCorrect : Bool; optionIndex : Nat};
+type ArchivedPlayerAnswer__955062254 =
+  {
+    isCorrect : Bool;
+    pointsEarned : Nat;
+    questionIndex : Nat;
+    selectedOptions : [Nat];
+    sliderValue : Nat;
+    textAnswer : Text
+  };
+type ArchivedPlayer__385560850 =
+  {
+    answers : [ArchivedPlayerAnswer__955062254];
+    avatarIndex : Nat;
+    displayName : Text;
+    rank : Nat;
+    score : Nat
+  };
+type ArchivedQuestion__74467647 =
+  {
+    acceptedAnswers : [Text];
+    correctOptionIndices : [Nat];
+    options : [Text];
+    questionType : QuestionType__433468977;
+    sliderCorrect : Nat;
+    sliderMax : Nat;
+    sliderMin : Nat;
+    text : Text
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExternalBlob__246066408 = Blob;
+type GamePhase__800432995 =
+  {
+    #answering;
+    #ended;
+    #lobby;
+    #podium;
+    #questionDisplay;
+    #results;
+    #scoreboard
+  };
+type ImagePlacement__746062235 = {#background; #centered};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type PlayerAnswer__47257052 =
+  {
+    isCorrect : Bool;
+    pointsEarned : Nat;
+    selectedOptions : [Nat];
+    sliderValue : Nat;
+    submittedAt : Int;
+    textAnswer : Text
+  };
+type PlayerData__163937795 =
+  {
+    answers : Map__605269027<Nat, PlayerAnswer__47257052>;
+    avatarIndex : Nat;
+    currentStreak : Nat;
+    displayName : Text;
+    joinedAt : Int;
+    playerId : Nat;
+    score : Nat;
+    token : Nat
+  };
+type PointMode__653994655 = {#double; #none; #standard};
+type PostGameSummaryResponse__179252385 =
+  {
+    questionSummaries : [QuestionSummary__862808339];
+    totalPlayers : Nat;
+    totalQuestions : Nat
+  };
+type Profile__340690988 = {name : Text};
+type QuestionSummary__862808339 =
+  {
+    answerDistribution : [AnswerDistribution__23687422];
+    correctCount : Nat;
+    correctPercent : Nat;
+    options : [Text];
+    questionIndex : Nat;
+    questionText : Text;
+    questionType : QuestionType__433468977;
+    totalAnswers : Nat
+  };
+type QuestionType__433468977 = {#quiz; #slider; #trueFalse; #typeAnswer};
+type Question__879138514 =
+  {
+    acceptedAnswers : [Text];
+    correctOptionIndices : [Nat];
+    image : ?ExternalBlob__246066408;
+    imagePlacement : ImagePlacement__746062235;
+    isMultiSelect : Bool;
+    options : [Text];
+    pointMode : PointMode__653994655;
+    questionType : QuestionType__433468977;
+    showQuestionToPlayers : Bool;
+    sliderCorrect : Nat;
+    sliderMax : Nat;
+    sliderMin : Nat;
+    text : Text;
+    theme : Text;
+    timeLimit : Nat
+  };
+type Quiz__699127777 =
+  {
+    createdAt : Int;
+    id : Nat;
+    questions : [Question__879138514];
+    title : Text;
+    updatedAt : Int
+  };
+type Report__89520890 =
+  {
+    id : Nat;
+    playedAt : Int;
+    playerCount : Nat;
+    players : [ArchivedPlayer__385560850];
+    questionCount : Nat;
+    questions : [ArchivedQuestion__74467647];
+    quizTitle : Text;
+    summary : PostGameSummaryResponse__179252385
+  };
+type SessionStatus__380911859 = {#active; #ended; #lobby};
+type Session__107932720 =
+  {
+    autoAdvance : Bool;
+    currentPhase : GamePhase__800432995;
+    currentQuestionIndex : Nat;
+    hostPrincipal : Principal;
+    id : Nat;
+    isLocked : Bool;
+    lastHostHeartbeat : Int;
+    nextPlayerId : Nat;
+    phaseStartTime : Int;
+    players : Map__605269027<Nat, PlayerData__163937795>;
+    questions : [Question__879138514];
+    quizId : Nat;
+    roomPin : Text;
+    status : SessionStatus__380911859
+  };
+actor {
+  stable JOIN_COOLDOWN_NS : Int;
+  stable MAX_ACCEPTED_ANSWERS : Nat;
+  stable MAX_OPTION_TEXT_LENGTH : Nat;
+  stable MAX_QUESTIONS_PER_QUIZ : Nat;
+  stable MAX_QUESTION_TEXT_LENGTH : Nat;
+  stable MAX_QUIZZES_PER_USER : Nat;
+  stable MAX_REPORTS_PER_USER : Nat;
+  stable SESSION_RETENTION_NS : Int;
+  stable mgmt : actor {raw_rand : shared () -> async Blob};
+  stable var nextQuizId : Nat;
+  stable var nextReportId : Nat;
+  stable var nextSessionId : Nat;
+  stable var randomSeed : Nat;
+  stable roomPinIndex :
+    {var root : Node__46230540<Text, Nat>; var size : Nat__490723111};
+  stable sessions :
+    {
+      var root : Node__46230540<Nat, Session__107932720>;
+      var size : Nat__490723111
+    };
+  stable userProfiles :
+    {
+      var root : Node__46230540<Principal, Profile__340690988>;
+      var size : Nat__490723111
+    };
+  stable userQuizzes :
+    {
+      var root :
+        Node__46230540<Principal, Map__605269027<Nat, Quiz__699127777>>;
+      var size : Nat__490723111
+    };
+  stable userReports :
+    {
+      var root :
+        Node__46230540<Principal, Map__605269027<Nat, Report__89520890>>;
+      var size : Nat__490723111
+    }
+};
